@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>East Forte — Solar Energy Audit & System Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0d12;
+    --surface:   #111620;
+    --card:      #161d2a;
+    --border:    #1e2b3f;
+    --amber:     #f59e0b;
+    --amber2:    #fbbf24;
+    --cyan:      #22d3ee;
+    --cyan2:     #67e8f9;
+    --green:     #10b981;
+    --red:       #f43f5e;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --subtle:    #94a3b8;
+    --font-display: 'Orbitron', monospace;
+    --font-body:    'DM Sans', sans-serif;
+    --font-mono:    'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--amber), var(--cyan));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+  }
+  .logo-text span { color: var(--amber); display: block; font-size: 10px; font-weight: 400; letter-spacing: 0.15em; color: var(--cyan); }
+  .header-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(180deg, #0d1520 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(245,158,11,.12), transparent);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, var(--amber2), var(--cyan2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: .5rem;
+  }
+  .hero p { color: var(--subtle); max-width: 560px; margin: 0 auto; font-size: 15px; }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    padding: 0 1.5rem;
+  }
+  .tab-btn {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 1rem 1.4rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover { color: var(--subtle); }
+  .tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+  .tab-num {
+    background: var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  .tab-btn.active .tab-num { background: rgba(245,158,11,.2); color: var(--amber); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── SECTION HEADING ── */
+  .section-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+  }
+  .section-head .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+
+  /* ── GRID / FORM ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .span-2 { grid-column: span 2; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .field input, .field select, .field textarea {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(245,158,11,.1);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field select option { background: var(--card); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    margin-bottom: 1.2rem;
+    text-transform: uppercase;
+  }
+
+  /* ── APPLIANCE TABLE ── */
+  .appliance-table { width: 100%; border-collapse: collapse; }
+  .appliance-table th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .appliance-table td { padding: 6px 4px; vertical-align: middle; }
+  .appliance-table tr:not(:last-child) td { border-bottom: 1px solid rgba(30,43,63,.5); }
+  .appliance-table input, .appliance-table select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 6px 8px;
+    width: 100%;
+    outline: none;
+  }
+  .appliance-table input:focus, .appliance-table select:focus { border-color: var(--amber); }
+  .watt-cell { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); text-align: right; padding-right: 8px; }
+  .del-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 5px 9px;
+    font-size: 14px;
+    transition: all .15s;
+  }
+  .del-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 22px;
+    cursor: pointer;
+    transition: all .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-amber { background: var(--amber); color: #0a0d12; }
+  .btn-amber:hover { background: var(--amber2); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--subtle);
+  }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-cyan { background: var(--cyan); color: #0a0d12; }
+  .btn-cyan:hover { background: var(--cyan2); transform: translateY(-1px); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+
+  /* ── RESULT CARDS ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .stat-card .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stat-card .value {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .stat-card .unit { font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .v-amber { color: var(--amber); }
+  .v-cyan { color: var(--cyan); }
+  .v-green { color: var(--green); }
+
+  /* ── BOQ TABLE ── */
+  .boq-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .boq-table th {
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .boq-table td { padding: 10px 12px; border-bottom: 1px solid rgba(30,43,63,.6); vertical-align: middle; }
+  .boq-table tr:last-child td { border-bottom: none; }
+  .boq-table .mono { font-family: var(--font-mono); }
+  .boq-table .cat {
+    background: rgba(34,211,238,.06);
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .boq-table .subtotal td {
+    background: rgba(245,158,11,.06);
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .boq-table .grand td {
+    background: rgba(245,158,11,.12);
+    color: var(--amber2);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .boq-table input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 5px 8px;
+    width: 110px;
+    outline: none;
+  }
+  .boq-table input:focus { border-color: var(--amber); }
+
+  /* ── PROGRESS STEPS ── */
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .step {
+    flex: 1; min-width: 100px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .6rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .step.done { border-color: var(--green); color: var(--green); }
+  .step.active { border-color: var(--amber); color: var(--amber); }
+
+  /* ── MISC ── */
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .tag {
+    display: inline-block;
+    background: rgba(34,211,238,.1);
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    border-radius: 4px;
+    padding: 2px 8px;
+    border: 1px solid rgba(34,211,238,.2);
+  }
+  .alert {
+    background: rgba(16,185,129,.08);
+    border: 1px solid rgba(16,185,129,.3);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    color: var(--green);
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert-err {
+    background: rgba(244,63,94,.08);
+    border-color: rgba(244,63,94,.3);
+    color: var(--red);
+  }
+
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+    header { padding: 0 1rem; }
+    .panel { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">☀</div>
+    <div class="logo-text">
+      EAST FORTE FABRICATIONS
+      <span>& EQUIPMENTS LTD</span>
+    </div>
+  </div>
+  <div class="header-badge">SOLAR AUDIT v2.0</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Solar Energy Audit & System Design</h1>
+  <p>Complete site assessment, load calculation, solar system sizing, and itemised Bill of Quantities — all in one workflow.</p>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('audit', this)">
+    <span class="tab-num">01</span> ENERGY AUDIT
+  </button>
+  <button class="tab-btn" onclick="switchTab('calc', this)">
+    <span class="tab-num">02</span> SYSTEM CALCULATOR
+  </button>
+  <button class="tab-btn" onclick="switchTab('boq', this)">
+    <span class="tab-num">03</span> BILL OF QUANTITIES
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PANEL 1 — ENERGY AUDIT
+═══════════════════════════════════════════════════════════════ -->
+<div id="panel-audit" class="panel active">
+
+  <div class="steps">
+    <div class="step active" id="s1">01 · Client Info</div>
+    <div class="step" id="s2">02 · Load Profile</div>
+    <div class="step" id="s3">03 · Site Data</div>
+  </div>
+
+  <!-- Client Info -->
+  <div class="card">
+    <div class="card-title">▸ Client & Site Information</div>
+    <div class="grid">
+      <div class="field">
+        <label>Client / Company Name *</label>
+        <input type="text" id="client_name" placeholder="e.g. Adeola Textiles Ltd">
+      </div>
+      <div class="field">
+        <label>Contact Person *</label>
+        <input type="text" id="contact_person" placeholder="Full name">
+      </div>
+      <div class="field">
+        <label>Phone Number *</label>
+        <input type="tel" id="phone" placeholder="+234 xxx xxx xxxx">
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="client@example.com">
+      </div>
+      <div class="field span-2" style="grid-column:span 2;">
+        <label>Site Address *</label>
+        <input type="text" id="address" placeholder="Full address including city and state">
+      </div>
+      <div class="field">
+        <label>Site Type *</label>
+        <select id="site_type">
+          <option value="">— Select —</option>
+          <option>Residential</option>
+          <option>Commercial</option>
+          <option>Industrial</option>
+          <option>Agricultural</option>
+          <option>Telecom / Off-grid</option>
+          <option>Hospital / Healthcare</option>
+          <option>School / Institution</option>
+          <option>Worship Centre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>State (Nigeria)</label>
+        <select id="state">
+          <option value="">— Select State —</option>
+          <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option>
+          <option>Anambra</option><option>Bauchi</option><option>Bayelsa</option>
+          <option>Benue</option><option>Borno</option><option>Cross River</option>
+          <option>Delta</option><option>Ebonyi</option><option>Edo</option>
+          <option>Ekiti</option><option>Enugu</option><option>FCT Abuja</option>
+          <option>Gombe</option><option>Imo</option><option>Jigawa</option>
+          <option>Kaduna</option><option>Kano</option><option>Katsina</option>
+          <option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+          <option>Lagos</option><option>Nasarawa</option><option>Niger</option>
+          <option>Ogun</option><option>Ondo</option><option>Osun</option>
+          <option>Oyo</option><option>Plateau</option><option>Rivers</option>
+          <option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+          <option>Zamfara</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Audit Date</label>
+        <input type="date" id="audit_date">
+      </div>
+      <div class="field">
+        <label>Audited By</label>
+        <input type="text" id="audited_by" placeholder="East Forte engineer name">
+      </div>
+      <div class="field span-2" style="grid-column:span 2;">
+        <label>Special Notes / Observations</label>
+        <textarea id="notes" placeholder="Site challenges, shading, roof type, existing generator, etc."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appliance Load Profile -->
+  <div class="card">
+    <div class="card-title">▸ Appliance Load Profile</div>
+    <div style="overflow-x:auto;">
+      <table class="appliance-table" id="applianceTable">
+        <thead>
+          <tr>
+            <th style="min-width:200px">Appliance / Equipment</th>
+            <th style="width:80px">Qty</th>
+            <th style="width:100px">Watts (W)</th>
+            <th style="width:90px">Hrs/Day</th>
+            <th style="width:110px">Wh/Day</th>
+            <th style="width:40px"></th>
+          </tr>
+        </thead>
+        <tbody id="applianceBody">
+        </tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="addAppliance()">＋ Add Appliance</button>
+      <button class="btn btn-outline" onclick="addPreset()">⚡ Load Preset (Home)</button>
+      <button class="btn btn-outline" onclick="addPresetOffice()">🏢 Load Preset (Office)</button>
+    </div>
+    <hr class="divider">
+    <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-top:.5rem;">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">Total Connected Load</div>
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--amber);" id="totalWatts">0 <span style="font-size:12px;color:var(--muted)">W</span></div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">Daily Energy Demand</div>
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--cyan);" id="totalWh">0 <span style="font-size:12px;color:var(--muted)">Wh/day</span></div>
+      </div>
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">Monthly Consumption</div>
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--green);" id="totalKwh">0 <span style="font-size:12px;color:var(--muted)">kWh/mo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Site Assessment -->
+  <div class="card">
+    <div class="card-title">▸ Site Assessment & Grid Conditions</div>
+    <div class="grid">
+      <div class="field">
+        <label>Peak Sun Hours (PSH) / Day</label>
+        <select id="psh">
+          <option value="4.0">Lagos / South-West — 4.0 hrs</option>
+          <option value="4.5" selected>South-East / Delta — 4.5 hrs</option>
+          <option value="5.0">Middle Belt / North-Central — 5.0 hrs</option>
+          <option value="5.5">North-West / North-East — 5.5 hrs</option>
+          <option value="6.0">Far North (Kano/Maiduguri) — 6.0 hrs</option>
+          <option value="custom">Custom...</option>
+        </select>
+      </div>
+      <div class="field" id="psh_custom_field" style="display:none;">
+        <label>Custom PSH (hrs)</label>
+        <input type="number" id="psh_custom" value="4.5" step="0.1" min="2" max="8">
+      </div>
+      <div class="field">
+        <label>Existing Grid / NEPA Supply</label>
+        <select id="grid_quality">
+          <option value="none">No grid supply</option>
+          <option value="poor" selected>Poor / < 4 hrs/day</option>
+          <option value="fair">Fair / 4–12 hrs/day</option>
+          <option value="good">Good / > 12 hrs/day</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>System Autonomy Days</label>
+        <select id="autonomy">
+          <option value="1">1 day (grid-tie / hybrid)</option>
+          <option value="2" selected>2 days (recommended off-grid)</option>
+          <option value="3">3 days (critical loads)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>System Voltage</label>
+        <select id="sys_voltage">
+          <option value="12">12V (< 1 kWp)</option>
+          <option value="24">24V (1–3 kWp)</option>
+          <option value="48" selected>48V (3+ kWp — recommended)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Battery Technology</label>
+        <select id="batt_type">
+          <option value="lithium" data-dod="0.90">LiFePO4 Lithium (90% DoD)</option>
+          <option value="agm" data-dod="0.50" selected>AGM / VRLA Lead Acid (50% DoD)</option>
+          <option value="flooded" data-dod="0.50">Flooded Lead Acid (50% DoD)</option>
+          <option value="gel" data-dod="0.50">Gel Battery (50% DoD)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Roof / Mounting Type</label>
+        <select id="roof_type">
+          <option>Flat concrete roof</option>
+          <option>Pitched metal (IBR / aluminium)</option>
+          <option>Ground mount</option>
+          <option>Carport / canopy</option>
+          <option>Facade / wall mount</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-amber" onclick="runCalc()">⚡ Calculate Solar System →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PANEL 2 — SYSTEM CALCULATOR
+═══════════════════════════════════════════════════════════════ -->
+<div id="panel-calc" class="panel">
+
+  <div id="calcAlert" class="alert"></div>
+
+  <!-- Results -->
+  <div class="section-head">
+    <div class="dot"></div>
+    <h2>System Sizing Results</h2>
+    <span class="tag" id="calcDate"></span>
+  </div>
+
+  <div class="stat-grid" id="statGrid">
+    <div class="stat-card">
+      <div class="label">Daily Demand</div>
+      <div class="value v-amber" id="r_demand">—</div>
+      <div class="unit">Wh/day</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Solar Panel Array</div>
+      <div class="value v-amber" id="r_panels">—</div>
+      <div class="unit">panels</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Panel Wattage</div>
+      <div class="value v-amber" id="r_pWatt">—</div>
+      <div class="unit">Wp each</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total PV Capacity</div>
+      <div class="value v-cyan" id="r_pvkWp">—</div>
+      <div class="unit">kWp</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Battery Bank</div>
+      <div class="value v-cyan" id="r_battCount">—</div>
+      <div class="unit">units</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Battery (Ah/V)</div>
+      <div class="value v-cyan" id="r_battSpec">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total Bank Capacity</div>
+      <div class="value v-cyan" id="r_battKwh">—</div>
+      <div class="unit">kWh</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Inverter / Charger</div>
+      <div class="value v-green" id="r_inverter">—</div>
+      <div class="unit">kVA</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Charge Controller</div>
+      <div class="value v-green" id="r_mppt">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">CO₂ Offset / yr</div>
+      <div class="value v-green" id="r_co2">—</div>
+      <div class="unit">kg</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Est. Payback Period</div>
+      <div class="value v-amber" id="r_payback">—</div>
+      <div class="unit">years</div>
+    </div>
+  </div>
+
+  <!-- Sizing Config -->
+  <div class="card">
+    <div class="card-title">▸ Sizing Assumptions (Adjustable)</div>
+    <div class="grid">
+      <div class="field">
+        <label>Panel Wattage (Wp)</label>
+        <select id="cfg_panel">
+          <option value="200">200 Wp</option>
+          <option value="250">250 Wp</option>
+          <option value="300">300 Wp</option>
+          <option value="400">400 Wp</option>
+          <option value="450">450 Wp</option>
+          <option value="500" selected>500 Wp</option>
+          <option value="550">550 Wp</option>
+          <option value="600">600 Wp</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Battery Capacity (Ah)</label>
+        <select id="cfg_battAh">
+          <option value="100">100 Ah</option>
+          <option value="150">150 Ah</option>
+          <option value="200" selected>200 Ah</option>
+          <option value="250">250 Ah</option>
+          <option value="300">300 Ah</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>System Efficiency (%)</label>
+        <select id="cfg_eff">
+          <option value="0.75">75% (conservative)</option>
+          <option value="0.80" selected>80% (standard)</option>
+          <option value="0.85">85% (premium)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fuel Cost Saved / Month (₦)</label>
+        <input type="number" id="cfg_fuelCost" value="80000" placeholder="Monthly generator cost">
+        <div class="hint">Used to estimate payback period</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-amber" onclick="runCalc()">↻ Recalculate</button>
+      <button class="btn btn-cyan" onclick="goToBoq()">Generate Bill of Quantities →</button>
+    </div>
+  </div>
+
+  <!-- Wiring Notes -->
+  <div class="card">
+    <div class="card-title">▸ Wiring & Configuration Notes</div>
+    <div id="wiringNotes" style="font-size:13px;color:var(--subtle);line-height:1.9;">
+      Run the calculator to see wiring recommendations.
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PANEL 3 — BILL OF QUANTITIES
+═══════════════════════════════════════════════════════════════ -->
+<div id="panel-boq" class="panel">
+
+  <div class="section-head">
+    <div class="dot"></div>
+    <h2>Bill of Quantities</h2>
+    <span class="tag">EAST FORTE FABRICATIONS</span>
+  </div>
+
+  <!-- BOQ Config -->
+  <div class="card">
+    <div class="card-title">▸ Pricing & Currency Settings</div>
+    <div class="grid">
+      <div class="field">
+        <label>Currency</label>
+        <select id="boq_currency" onchange="renderBOQ()">
+          <option value="NGN" selected>₦ Nigerian Naira (NGN)</option>
+          <option value="USD">$ US Dollar (USD)</option>
+          <option value="GBP">£ British Pound (GBP)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>VAT Rate (%)</label>
+        <input type="number" id="boq_vat" value="7.5" step="0.5" min="0" max="30" oninput="renderBOQ()">
+      </div>
+      <div class="field">
+        <label>Installation Labour (%)</label>
+        <input type="number" id="boq_labour" value="12" step="1" min="0" max="40" oninput="renderBOQ()">
+        <div class="hint">As % of material cost</div>
+      </div>
+      <div class="field">
+        <label>Contingency (%)</label>
+        <input type="number" id="boq_contingency" value="5" step="1" min="0" max="20" oninput="renderBOQ()">
+      </div>
+    </div>
+  </div>
+
+  <div id="boqAlert" class="alert alert-err">
+    ⚠ No system data found. Please complete the Energy Audit and run the Calculator first.
+  </div>
+
+  <div id="boqWrap">
+    <div style="overflow-x:auto;">
+      <table class="boq-table" id="boqTable">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Description</th>
+            <th style="width:60px">Qty</th>
+            <th style="width:70px">Unit</th>
+            <th style="width:130px">Unit Price</th>
+            <th style="width:130px">Total</th>
+          </tr>
+        </thead>
+        <tbody id="boqBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;">
+      <div class="card-title">▸ Cost Summary</div>
+      <div class="stat-grid" id="costSummary"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="submitAll()">🚀 Submit to Google Sheets</button>
+      <button class="btn btn-outline" onclick="printPage()">🖨 Print / Export PDF</button>
+      <button class="btn btn-outline" onclick="renderBOQ()">↻ Refresh Prices</button>
+    </div>
+  </div>
+
+  <div id="submitAlert" class="alert" style="margin-top:1rem;"></div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script>
+// ─── GOOGLE APPS SCRIPT WEB APP URL ───────────────────────────
+// REPLACED WITH PROVIDED URL
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzASS301AGs1whogXDacf2sKHX_vwRsHHd-sRIpQlCtP3CWBRILHMkJwwafWkVFQLpa/exec";
+// ──────────────────────────────────────────────────────────────
+
+let calcResults = null;
+
+// ── TAB SWITCHING ──────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── DEFAULT DATE ──────────────────────────────────────────────
+document.getElementById('audit_date').valueAsDate = new Date();
+
+// ── PSH CUSTOM TOGGLE ─────────────────────────────────────────
+document.getElementById('psh').addEventListener('change', function() {
+  document.getElementById('psh_custom_field').style.display =
+    this.value === 'custom' ? 'flex' : 'none';
+});
+
+// ── APPLIANCE TABLE ───────────────────────────────────────────
+let applianceRows = [];
+
+function addAppliance(name='', qty=1, watts=0, hrs=4) {
+  const id = Date.now() + Math.random();
+  applianceRows.push({id, name, qty, watts, hrs});
+  renderAppliances();
+}
+
+function addPreset() {
+  const presets = [
+    {name:'LED Lights (10W)', qty:8, watts:10, hrs:6},
+    {name:'Ceiling Fan', qty:3, watts:60, hrs:10},
+    {name:'Refrigerator (Energy Star)', qty:1, watts:120, hrs:24},
+    {name:'TV (LED 43")', qty:1, watts:80, hrs:6},
+    {name:'Decoder / Set-top Box', qty:1, watts:15, hrs:6},
+    {name:'Laptop', qty:1, watts:65, hrs:6},
+    {name:'Phone Charger', qty:3, watts:10, hrs:4},
+    {name:'Washing Machine', qty:1, watts:500, hrs:1},
+    {name:'Water Pump (0.5HP)', qty:1, watts:373, hrs:1},
+    {name:'Microwave', qty:1, watts:1000, hrs:0.5},
+  ];
+  presets.forEach(p => addAppliance(p.name, p.qty, p.watts, p.hrs));
+}
+
+function addPresetOffice() {
+  const presets = [
+    {name:'LED Lights (18W)', qty:12, watts:18, hrs:10},
+    {name:'Ceiling Fan', qty:4, watts:70, hrs:10},
+    {name:'Desktop PC + Monitor', qty:6, watts:200, hrs:8},
+    {name:'Laptop', qty:4, watts:65, hrs:8},
+    {name:'Printer / Copier', qty:2, watts:300, hrs:2},
+    {name:'Air Conditioner (1.5HP)', qty:2, watts:1119, hrs:8},
+    {name:'Server / NAS', qty:1, watts:150, hrs:24},
+    {name:'CCTV System (8ch)', qty:1, watts:80, hrs:24},
+    {name:'Projector', qty:1, watts:250, hrs:4},
+    {name:'Water Dispenser', qty:1, watts:500, hrs:4},
+  ];
+  presets.forEach(p => addAppliance(p.name, p.qty, p.watts, p.hrs));
+}
+
+function renderAppliances() {
+  const tbody = document.getElementById('applianceBody');
+  tbody.innerHTML = '';
+  let totalW = 0, totalWh = 0;
+
+  applianceRows.forEach((row, i) => {
+    const wh = row.qty * row.watts * row.hrs;
+    totalW += row.qty * row.watts;
+    totalWh += wh;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${row.name}" placeholder="Appliance name"
+          oninput="applianceRows[${i}].name=this.value"></td>
+      <td><input type="number" value="${row.qty}" min="0" style="width:55px"
+          oninput="applianceRows[${i}].qty=+this.value;renderAppliances()"></td>
+      <td><input type="number" value="${row.watts}" min="0" style="width:72px"
+          oninput="applianceRows[${i}].watts=+this.value;renderAppliances()"></td>
+      <td><input type="number" value="${row.hrs}" min="0" max="24" step="0.5" style="width:62px"
+          oninput="applianceRows[${i}].hrs=+this.value;renderAppliances()"></td>
+      <td class="watt-cell">${fmt0(wh)}</td>
+      <td><button class="del-btn" onclick="delAppliance(${i})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('totalWatts').innerHTML = `${fmt0(totalW)} <span style="font-size:12px;color:var(--muted)">W</span>`;
+  document.getElementById('totalWh').innerHTML = `${fmt0(totalWh)} <span style="font-size:12px;color:var(--muted)">Wh/day</span>`;
+  document.getElementById('totalKwh').innerHTML = `${(totalWh * 30 / 1000).toFixed(1)} <span style="font-size:12px;color:var(--muted)">kWh/mo</span>`;
+}
+
+function delAppliance(i) {
+  applianceRows.splice(i, 1);
+  renderAppliances();
+}
+
+// ── CALCULATOR ────────────────────────────────────────────────
+function runCalc() {
+  // Gather demand
+  let totalWh = 0;
+  applianceRows.forEach(r => { totalWh += r.qty * r.watts * r.hrs; });
+  if (totalWh === 0) {
+    alert('Please add at least one appliance in the Energy Audit tab first.');
+    return;
+  }
+
+  const pshEl = document.getElementById('psh');
+  const psh = pshEl.value === 'custom'
+    ? parseFloat(document.getElementById('psh_custom').value)
+    : parseFloat(pshEl.value);
+
+  const autonomy = parseInt(document.getElementById('autonomy').value);
+  const sysV = parseInt(document.getElementById('sys_voltage').value);
+  const battSel = document.getElementById('batt_type');
+  const dod = parseFloat(battSel.options[battSel.selectedIndex].dataset.dod);
+  const battAh = parseInt(document.getElementById('cfg_battAh').value);
+  const panelWp = parseInt(document.getElementById('cfg_panel').value);
+  const eff = parseFloat(document.getElementById('cfg_eff').value);
+  const fuelCost = parseFloat(document.getElementById('cfg_fuelCost').value) || 0;
+
+  // ── CALCULATIONS ──
+  // Total connected load
+  const totalW = applianceRows.reduce((s,r) => s + r.qty * r.watts, 0);
+
+  // Adjusted demand with system losses
+  const adjDemand = totalWh / eff;
+
+  // Solar panels
+  const pvRequired = adjDemand / psh; // W
+  const numPanels = Math.ceil(pvRequired / panelWp);
+  const totalPvWp = numPanels * panelWp;
+  const totalPvKwp = totalPvWp / 1000;
+
+  // Battery bank
+  const battWhNeeded = totalWh * autonomy / dod;
+  const battWhPerUnit = battAh * sysV;
+  const numBatt = Math.ceil(battWhNeeded / battWhPerUnit);
+  const totalBattKwh = (numBatt * battWhPerUnit) / 1000;
+
+  // Series / parallel config
+  let seriesBatt, parallelBatt;
+  if (sysV === 48) { seriesBatt = 4; parallelBatt = Math.ceil(numBatt / 4); }
+  else if (sysV === 24) { seriesBatt = 2; parallelBatt = Math.ceil(numBatt / 2); }
+  else { seriesBatt = 1; parallelBatt = numBatt; }
+  const actualBatt = seriesBatt * parallelBatt;
+
+  // Inverter size (1.25× peak load, round up to std size)
+  const invVa = totalW * 1.25;
+  const invKva = roundInverter(invVa / 1000);
+
+  // MPPT charge controller
+  const mpptCurrentTotal = Math.ceil((totalPvWp / sysV) * 1.25 / 10) * 10;
+  const mpptStr = `${mpptCurrentTotal}A / ${sysV}V MPPT`;
+
+  // Panel series/parallel (for 48V system, use 2 panels in series min)
+  const panelsInSeries = sysV === 48 ? 2 : 1;
+  const panelsInParallel = Math.ceil(numPanels / panelsInSeries);
+  const totalPanelsFinal = panelsInSeries * panelsInParallel;
+
+  // CO₂ offset
+  const annualKwh = (totalPvKwp * psh * 365 * 0.80);
+  const co2 = Math.round(annualKwh * 0.481); // Nigeria grid factor ~0.481 kg/kWh
+
+  // Payback
+  const systemCostEstimate = totalPvKwp * 800000 + actualBatt * 120000 + invKva * 120000;
+  const payback = fuelCost > 0 ? (systemCostEstimate / (fuelCost * 12)).toFixed(1) : '—';
+
+  // Store results
+  calcResults = {
+    totalW, totalWh, adjDemand, numPanels: totalPanelsFinal, panelWp,
+    totalPvKwp, sysV, battAh, numBatt: actualBatt, totalBattKwh,
+    invKva, mpptStr, mpptCurrentTotal, co2, payback,
+    psh, autonomy, eff, dod,
+    seriesBatt, parallelBatt: Math.ceil(actualBatt / seriesBatt),
+    panelsInSeries, panelsInParallel,
+    battType: battSel.options[battSel.selectedIndex].text,
+    date: new Date().toLocaleDateString('en-NG', {day:'numeric',month:'long',year:'numeric'}),
+  };
+
+  // ── UPDATE UI ──
+  document.getElementById('r_demand').textContent = fmt0(totalWh);
+  document.getElementById('r_panels').textContent = totalPanelsFinal;
+  document.getElementById('r_pWatt').textContent = panelWp;
+  document.getElementById('r_pvkWp').textContent = totalPvKwp.toFixed(2);
+  document.getElementById('r_battCount').textContent = actualBatt;
+  document.getElementById('r_battSpec').textContent = `${battAh}Ah / ${sysV}V`;
+  document.getElementById('r_battKwh').textContent = totalBattKwh.toFixed(2);
+  document.getElementById('r_inverter').textContent = invKva;
+  document.getElementById('r_mppt').textContent = mpptStr;
+  document.getElementById('r_co2').textContent = fmt0(co2);
+  document.getElementById('r_payback').textContent = payback;
+  document.getElementById('calcDate').textContent = calcResults.date;
+
+  // Wiring notes
+  document.getElementById('wiringNotes').innerHTML = `
+    <strong style="color:var(--amber)">Panel Array:</strong>
+    ${totalPanelsFinal} × ${panelWp}Wp panels → ${panelsInParallel} string(s) × ${panelsInSeries} panel(s) in series
+    → Voc ≈ ${(panelsInSeries * (panelWp > 400 ? 49.5 : 37.8)).toFixed(1)}V open-circuit |
+    <strong style="color:var(--amber)">System Voltage:</strong> ${sysV}V DC bus<br><br>
+
+    <strong style="color:var(--cyan)">Battery Bank:</strong>
+    ${actualBatt} × ${battAh}Ah / ${sysV/seriesBatt}V cells →
+    ${parallelBatt > 1 ? parallelBatt + ' parallel strings × ' : ''}${seriesBatt} in series to achieve ${sysV}V bank |
+    Total: ${totalBattKwh.toFixed(2)} kWh usable (at ${(dod*100).toFixed(0)}% DoD)<br><br>
+
+    <strong style="color:var(--green)">Inverter/Charger:</strong>
+    ${invKva} kVA hybrid inverter-charger @ ${sysV}V DC input |
+    <strong style="color:var(--green)">MPPT Controller:</strong> ${mpptStr} — handles ${totalPanelsFinal} × ${panelWp}Wp = ${totalPvWp}W PV array<br><br>
+
+    <strong style="color:var(--subtle)">DC Cable sizing:</strong>
+    Use ≥ 6mm² for panel strings | 10–16mm² for battery cables (max 1m run) |
+    Include: DC isolator switches, fused combiner box, surge protection devices (SPD), and earth bonding on all metalwork.
+  `;
+
+  const alertEl = document.getElementById('calcAlert');
+  alertEl.className = 'alert show';
+  alertEl.textContent = `✓ System sized for ${fmt0(totalWh)} Wh/day demand | ${totalPanelsFinal}× ${panelWp}Wp panels | ${actualBatt}× ${battAh}Ah batteries | ${invKva} kVA inverter`;
+
+  // Switch to calc tab
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-calc').classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.add('active');
+}
+
+function goToBoq() {
+  renderBOQ();
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-boq').classList.add('active');
+  document.querySelectorAll('.tab-btn')[2].classList.add('active');
+}
+
+// ── BOQ ───────────────────────────────────────────────────────
+const CURRENCY_SYMBOLS = { NGN: '₦', USD: '$', GBP: '£' };
+
+// Default unit prices in NGN
+const BASE_PRICES = {
+  panel:       55000,   // per panel (500Wp)
+  battery_agm: 95000,   // per unit (200Ah)
+  battery_lfe: 250000,  // LiFePO4
+  battery_gel: 100000,
+  inverter_1:  180000,  // per kVA base
+  mppt:        85000,   // charge controller
+  cabling:     45000,   // per panel (DC cabling set)
+  mounting:    35000,   // per panel
+  breakers:    75000,   // AC/DC protection set
+  conduit:     30000,   // cabling conduit & trunking
+  earthing:    40000,   // earthing & bonding kit
+  combiner:    55000,   // combiner box (for > 4 strings)
+  spd:         35000,   // surge protection device
+  wiring_tools:25000,   // connectors, lugs, MC4
+  meter:       45000,   // energy meter / monitoring
+  transport:   40000,   // delivery & logistics
+};
+
+let boqItems = [];
+
+function renderBOQ() {
+  if (!calcResults) {
+    document.getElementById('boqAlert').classList.add('show');
+    document.getElementById('boqWrap').style.display = 'none';
+    return;
+  }
+  document.getElementById('boqAlert').classList.remove('show');
+  document.getElementById('boqWrap').style.display = 'block';
+
+  const cur = document.getElementById('boq_currency').value;
+  const sym = CURRENCY_SYMBOLS[cur];
+  const xr = cur === 'NGN' ? 1 : cur === 'USD' ? 1/1650 : 1/2100;
+  const vat = parseFloat(document.getElementById('boq_vat').value) / 100;
+  const labPct = parseFloat(document.getElementById('boq_labour').value) / 100;
+  const conPct = parseFloat(document.getElementById('boq_contingency').value) / 100;
+
+  const R = calcResults;
+  const isLithium = R.battType.toLowerCase().includes('lifepo4');
+  const isGel = R.battType.toLowerCase().includes('gel');
+  const battPrice = isLithium ? BASE_PRICES.battery_lfe : isGel ? BASE_PRICES.battery_gel : BASE_PRICES.battery_agm;
+
+  // Panel price scales with Wp
+  const panelPricePerUnit = Math.round(BASE_PRICES.panel * (R.panelWp / 500));
+
+  // Inverter price scales with kVA
+  const invPrice = Math.round(BASE_PRICES.inverter_1 * R.invKva * 1.2);
+
+  // MPPT price
+  const mpptPrice = Math.round(BASE_PRICES.mppt * (R.mpptCurrentTotal / 40));
+
+  // Need combiner box if > 4 strings
+  const needCombiner = R.panelsInParallel > 4;
+
+  boqItems = [
+    {cat: 'A. SOLAR PV PANELS'},
+    {item:'Monocrystalline Solar Panel', spec:`${R.panelWp}Wp, Grade A, IEC certified`, qty:R.numPanels, unit:'Pc', price:panelPricePerUnit},
+
+    {cat: 'B. BATTERY BANK'},
+    {item:'Deep Cycle Battery', spec:`${R.battAh}Ah / ${R.sysV/R.seriesBatt}V, ${R.battType}`, qty:R.numBatt, unit:'Pc', price:battPrice},
+
+    {cat: 'C. POWER CONVERSION'},
+    {item:'Hybrid Inverter-Charger', spec:`${R.invKva} kVA, ${R.sysV}V DC, Pure Sine Wave`, qty:1, unit:'Unit', price:invPrice},
+    {item:'MPPT Solar Charge Controller', spec:R.mpptStr, qty:Math.ceil(R.panelsInParallel / 4), unit:'Unit', price:mpptPrice},
+
+    {cat: 'D. MOUNTING & STRUCTURE'},
+    {item:'Solar Panel Mounting Frames', spec:'Aluminium anodised, tilt-adjustable', qty:Math.ceil(R.numPanels / 4), unit:'Set', price:BASE_PRICES.mounting * 4},
+    {item:'Stainless Steel Fasteners & Clamps', spec:'M8 / M10 galvanised bolt set', qty:R.numPanels, unit:'Set', price:3500},
+
+    {cat: 'E. WIRING & PROTECTION'},
+    {item:'Solar DC Cable (6mm²)', spec:'Twin-core, UV-resistant, 100m roll', qty:Math.ceil(R.numPanels / 6), unit:'Roll', price:38000},
+    {item:'MC4 Connectors & Tools', spec:'IP67 rated pair set', qty:R.numPanels * 2, unit:'Pair', price:1800},
+    ...(needCombiner ? [{item:'Solar Combiner Box', spec:`${R.panelsInParallel}-string fused input, IP65`, qty:1, unit:'Unit', price:BASE_PRICES.combiner}] : []),
+    {item:'AC/DC Isolator & Breaker Set', spec:'MCB, RCBO, DC isolator switch', qty:1, unit:'Set', price:BASE_PRICES.breakers},
+    {item:'Surge Protection Device (SPD)', spec:'Type II, 40kA, AC+DC', qty:2, unit:'Pc', price:BASE_PRICES.spd},
+    {item:'Battery Interconnect Cables', spec:'35mm² flexible, lugged, 1m pair', qty:Math.ceil(R.numBatt/2), unit:'Pair', price:8500},
+    {item:'Cable Trunking & Conduit', spec:'PVC + steel, labelled', qty:1, unit:'Lot', price:BASE_PRICES.conduit},
+
+    {cat: 'F. EARTHING & SAFETY'},
+    {item:'Earthing & Bonding Kit', spec:'Earth rod, clamps, 16mm² earth wire', qty:1, unit:'Set', price:BASE_PRICES.earthing},
+    {item:'Energy Monitor / Display', spec:'Bidirectional kWh meter, Wi-Fi logger', qty:1, unit:'Unit', price:BASE_PRICES.meter},
+
+    {cat: 'G. ACCESSORIES'},
+    {item:'Battery Rack / Cabinet', spec:`Powder-coated steel, holds ${R.numBatt} units`, qty:Math.ceil(R.numBatt/4), unit:'Unit', price:55000},
+    {item:'Transport & Logistics', spec:'Delivery to site (within state)', qty:1, unit:'Lot', price:BASE_PRICES.transport},
+  ];
+
+  // Render table
+  const tbody = document.getElementById('boqBody');
+  tbody.innerHTML = '';
+  let grandTotal = 0;
+  let itemNo = 0;
+
+  boqItems.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    if (row.cat) {
+      tr.className = 'cat';
+      tr.innerHTML = `<td colspan="6">${row.cat}</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+    itemNo++;
+    const total = row.qty * row.price;
+    grandTotal += total;
+    const totalConverted = total * xr;
+    const priceConverted = row.price * xr;
+
+    tr.innerHTML = `
+      <td class="mono" style="color:var(--muted)">${itemNo}</td>
+      <td>
+        <strong style="color:var(--text)">${row.item}</strong>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${row.spec}</div>
+       </td>
+      <td class="mono" style="text-align:center">${row.qty}</td>
+      <td style="color:var(--muted)">${row.unit}</td>
+      <td>
+        <input type="number" value="${Math.round(priceConverted)}"
+          style="width:110px"
+          oninput="updateBoqPrice(${idx}, this.value, ${xr})"
+          title="Edit unit price">
+       </td>
+      <td class="mono" style="color:var(--amber);text-align:right">
+        ${sym}${fmt0(Math.round(totalConverted))}
+       </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Grand total calculation in NGN, display converted
+  const grandNGN = grandTotal;
+  const grand = grandNGN * xr;
+  const labour = grand * labPct;
+  const subtotal1 = grand + labour;
+  const contingency = subtotal1 * conPct;
+  const subtotal2 = subtotal1 + contingency;
+  const vatAmt = subtotal2 * vat;
+  const finalTotal = subtotal2 + vatAmt;
+
+  // Summary subtotals in table
+  const appendSub = (label, val, cls='subtotal') => {
+    const tr = document.createElement('tr');
+    tr.className = cls;
+    tr.innerHTML = `<td colspan="5">${label}</td><td class="mono" style="text-align:right">${sym}${fmt0(Math.round(val))}</td>`;
+    tbody.appendChild(tr);
+  };
+  appendSub(`Materials Subtotal`, grand);
+  appendSub(`Installation Labour (${document.getElementById('boq_labour').value}%)`, labour);
+  appendSub(`Contingency (${document.getElementById('boq_contingency').value}%)`, contingency);
+  appendSub(`VAT (${document.getElementById('boq_vat').value}%)`, vatAmt);
+  appendSub(`GRAND TOTAL`, finalTotal, 'grand');
+
+  // Cost summary cards
+  document.getElementById('costSummary').innerHTML = `
+    <div class="stat-card">
+      <div class="label">Materials</div>
+      <div class="value v-amber" style="font-size:18px">${sym}${fmt0(Math.round(grand))}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Labour</div>
+      <div class="value v-cyan" style="font-size:18px">${sym}${fmt0(Math.round(labour))}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">VAT (${(vat*100).toFixed(1)}%)</div>
+      <div class="value" style="font-size:18px;color:var(--subtle)">${sym}${fmt0(Math.round(vatAmt))}</div>
+    </div>
+    <div class="stat-card" style="border-color:var(--amber);">
+      <div class="label">Total Project Cost</div>
+      <div class="value v-amber" style="font-size:20px">${sym}${fmt0(Math.round(finalTotal))}</div>
+    </div>
+  `;
+
+  window._boqGrandTotal = finalTotal;
+  window._boqCurrency = cur;
+  window._boqSym = sym;
+}
+
+function updateBoqPrice(idx, newVal, xr) {
+  if (boqItems[idx]) {
+    boqItems[idx].price = (parseFloat(newVal) || 0) / xr;
+    renderBOQ();
+  }
+}
+
+// ── SUBMIT TO GOOGLE SHEETS ───────────────────────────────────
+async function submitAll() {
+  const name = document.getElementById('client_name').value.trim();
+  if (!name) { alert('Please fill in the Client Name in the Energy Audit tab.'); return; }
+  if (!calcResults) { alert('Please run the System Calculator first.'); return; }
+  if (SHEETS_URL.includes('YOUR_DEPLOYMENT_ID')) {
+    showSubmitAlert('⚠ Google Sheets URL not configured. Replace SHEETS_URL in the script with your Apps Script deployment URL.', true);
+    return;
+  }
+
+  const payload = {
+    // Audit
+    client_name: name,
+    contact_person: document.getElementById('contact_person').value,
+    phone: document.getElementById('phone').value,
+    email: document.getElementById('email').value,
+    address: document.getElementById('address').value,
+    site_type: document.getElementById('site_type').value,
+    state: document.getElementById('state').value,
+    audit_date: document.getElementById('audit_date').value,
+    audited_by: document.getElementById('audited_by').value,
+    notes: document.getElementById('notes').value,
+
+    // Appliances
+    appliances: JSON.stringify(applianceRows.map(r => ({
+      name: r.name, qty: r.qty, watts: r.watts, hrs: r.hrs,
+      wh: r.qty * r.watts * r.hrs
+    }))),
+    total_watts: calcResults.totalW,
+    daily_wh: calcResults.totalWh,
+
+    // Calculator results
+    pv_panels: calcResults.numPanels,
+    panel_wp: calcResults.panelWp,
+    pv_kwp: calcResults.totalPvKwp,
+    batteries: calcResults.numBatt,
+    battery_spec: `${calcResults.battAh}Ah/${calcResults.sysV}V`,
+    battery_kwh: calcResults.totalBattKwh,
+    inverter_kva: calcResults.invKva,
+    mppt: calcResults.mpptStr,
+    co2_offset_kg: calcResults.co2,
+    payback_years: calcResults.payback,
+    psh: calcResults.psh,
+    system_voltage: calcResults.sysV,
+
+    // BOQ
+    currency: window._boqCurrency || 'NGN',
+    grand_total: window._boqGrandTotal || 0,
+    boq_items: JSON.stringify(boqItems.filter(i => i.item).map(i => ({
+      item: i.item, spec: i.spec, qty: i.qty, unit: i.unit, price: i.price,
+      total: i.qty * i.price
+    }))),
+
+    timestamp: new Date().toISOString(),
+  };
+
+  const btn = document.querySelector('.btn-green');
+  btn.textContent = '⏳ Submitting…';
+  btn.disabled = true;
+
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    showSubmitAlert(`✓ Successfully submitted! Data for "${name}" sent to East Forte Google Sheets.`, false);
+  } catch (err) {
+    showSubmitAlert(`✗ Submission failed: ${err.message}. Check your Apps Script URL.`, true);
+  } finally {
+    btn.textContent = '🚀 Submit to Google Sheets';
+    btn.disabled = false;
+  }
+}
+
+function showSubmitAlert(msg, isErr) {
+  const el = document.getElementById('submitAlert');
+  el.className = 'alert show' + (isErr ? ' alert-err' : '');
+  el.textContent = msg;
+  el.scrollIntoView({behavior:'smooth'});
+}
+
+function printPage() {
+  window.print();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function fmt0(n) { return Number(n).toLocaleString('en-NG', {maximumFractionDigits:0}); }
+
+function roundInverter(kva) {
+  const std = [1, 1.5, 2, 3, 3.5, 4, 5, 6, 8, 10, 12, 15, 20];
+  return std.find(v => v >= kva) || Math.ceil(kva);
+}
+
+// Init
+renderAppliances();
+</script>
+
+<!-- ── PRINT STYLES ── -->
+<style>
+@media print {
+  header, .tab-bar, .btn-row, .steps, .hero { display: none !important; }
+  .panel { display: block !important; }
+  body { background: #fff; color: #000; }
+  .card { border: 1px solid #ccc; }
+}
+</style>
+
+</body>
+</html>
